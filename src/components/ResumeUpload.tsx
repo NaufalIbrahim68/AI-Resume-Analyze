@@ -1,6 +1,6 @@
 import React, { useCallback, useState } from "react";
 import { useDropzone } from "react-dropzone";
-import { UploadCloud, FileText, Loader2, AlertCircle } from "lucide-react";
+import { UploadCloud, FileText, Loader2, AlertCircle, CheckCircle2, Sparkles } from "lucide-react";
 
 interface ResumeUploadProps {
     onAnalyze: (file: File) => void;
@@ -37,54 +37,61 @@ export default function ResumeUpload({
     };
 
     return (
-        <div className="w-full max-w-2xl mx-auto flex flex-col items-center">
+        <div className="w-full flex flex-col items-center">
             {/* Dropzone Area */}
             <div
                 {...getRootProps()}
-                className={`w-full p-10 border-2 border-dashed rounded-2xl transition-all duration-300 cursor-pointer flex flex-col items-center justify-center min-h-[250px]
-          ${isDragActive
-                        ? "border-blue-500 bg-blue-50"
+                className={`w-full p-10 rounded-2xl transition-all duration-300 cursor-pointer flex flex-col items-center justify-center min-h-[250px] relative overflow-hidden group
+                    ${isDragActive
+                        ? "bg-indigo-500/10 border-indigo-500/50"
                         : isDragReject || error
-                            ? "border-red-400 bg-red-50"
-                            : "border-gray-300 hover:border-blue-400 hover:bg-slate-50"
-                    }
-        `}
+                            ? "bg-red-500/10 border-red-500/50"
+                            : "bg-slate-800/40 border-slate-700 hover:bg-slate-800/60 hover:border-indigo-500/50"
+                    } border-2 border-dashed
+                `}
             >
+                <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/5 to-purple-500/5 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+
                 <input {...getInputProps()} />
 
                 {selectedFile ? (
-                    <div className="flex flex-col items-center space-y-4 text-center">
-                        <div className="p-4 bg-green-100 rounded-full text-green-600">
-                            <FileText className="w-10 h-10" />
+                    <div className="flex flex-col items-center space-y-4 text-center z-10 animate-in fade-in zoom-in duration-300">
+                        <div className="relative">
+                            <div className="absolute -inset-1 bg-gradient-to-r from-emerald-400 to-teal-500 rounded-full blur opacity-30"></div>
+                            <div className="relative p-4 bg-slate-900 rounded-full border border-emerald-500/30">
+                                <CheckCircle2 className="w-10 h-10 text-emerald-400" />
+                            </div>
                         </div>
                         <div>
-                            <p className="font-semibold text-gray-800 text-lg">
+                            <p className="font-semibold text-white text-xl">
                                 {selectedFile.name}
                             </p>
-                            <p className="text-sm text-gray-500">
+                            <p className="text-sm text-slate-400 mt-1">
                                 {(selectedFile.size / 1024 / 1024).toFixed(2)} MB • PDF Document
                             </p>
                         </div>
-                        <p className="text-sm text-blue-600 font-medium">
+                        <p className="text-sm text-indigo-400 font-medium hover:text-indigo-300 transition-colors">
                             Click or drag to replace the file
                         </p>
                     </div>
                 ) : (
-                    <div className="flex flex-col items-center space-y-4 text-center">
+                    <div className="flex flex-col items-center space-y-6 text-center z-10">
                         <div
-                            className={`p-4 rounded-full ${isDragActive ? "bg-blue-100 text-blue-600" : "bg-gray-100 text-gray-500"
+                            className={`p-5 rounded-full transition-all duration-300 ${isDragActive
+                                ? "bg-indigo-500 text-white shadow-[0_0_30px_rgba(99,102,241,0.5)] scale-110"
+                                : "bg-slate-800 text-indigo-400 border border-slate-700/50 shadow-inner group-hover:scale-110 group-hover:border-indigo-500/30"
                                 }`}
                         >
                             <UploadCloud className="w-10 h-10" />
                         </div>
                         <div>
-                            <p className="font-semibold text-gray-800 text-lg">
+                            <p className="font-semibold text-slate-200 text-xl">
                                 {isDragActive
-                                    ? "Drop your resume here..."
+                                    ? "Drop to Analyze..."
                                     : "Drag & drop your resume"}
                             </p>
-                            <p className="text-sm text-gray-500 mt-1">
-                                Only PDF files are supported
+                            <p className="text-sm text-slate-400 mt-2">
+                                Supports PDF up to 10MB
                             </p>
                         </div>
                     </div>
@@ -93,7 +100,7 @@ export default function ResumeUpload({
 
             {/* Error Message */}
             {error && (
-                <div className="mt-4 flex items-center space-x-2 text-red-600 bg-red-50 px-4 py-3 rounded-xl w-full">
+                <div className="mt-6 flex items-center space-x-3 text-red-400 bg-red-500/10 border border-red-500/20 px-5 py-4 rounded-xl w-full backdrop-blur-sm animate-in fade-in slide-in-from-bottom-2">
                     <AlertCircle className="w-5 h-5 flex-shrink-0" />
                     <p className="text-sm font-medium">{error}</p>
                 </div>
@@ -101,21 +108,31 @@ export default function ResumeUpload({
 
             {/* Action Button */}
             <button
-                onClick={handleAnalyzeClick}
+                onClick={(e) => { e.stopPropagation(); handleAnalyzeClick(); }}
                 disabled={!selectedFile || isLoading}
-                className={`mt-8 w-full md:w-auto px-10 py-4 rounded-full font-bold text-white text-lg shadow-lg transition-all duration-300 transform ${!selectedFile || isLoading
-                        ? "bg-gray-400 cursor-not-allowed opacity-70"
-                        : "bg-blue-600 hover:bg-blue-700 hover:-translate-y-1 hover:shadow-blue-500/30"
-                    } flex items-center justify-center`}
+                className={`relative mt-8 w-full md:w-auto px-12 py-4 rounded-full font-bold text-white text-lg tracking-wide transition-all duration-300 overflow-hidden group ${!selectedFile || isLoading
+                        ? "bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700"
+                        : "bg-indigo-600 hover:bg-indigo-500 border border-indigo-500 shadow-[0_0_40px_rgba(79,70,229,0.4)] hover:shadow-[0_0_60px_rgba(79,70,229,0.6)] hover:-translate-y-1"
+                    }`}
             >
-                {isLoading ? (
-                    <>
-                        <Loader2 className="w-6 h-6 mr-3 animate-spin" />
-                        Analyzing Resume...
-                    </>
-                ) : (
-                    "Analyze Resume"
+                {/* Button shine effect */}
+                {!(!selectedFile || isLoading) && (
+                    <div className="absolute inset-0 -translate-x-full group-hover:animate-[shine_1.5s_ease-out] bg-gradient-to-r from-transparent via-white/20 to-transparent skew-x-12"></div>
                 )}
+
+                <div className="relative flex items-center justify-center">
+                    {isLoading ? (
+                        <>
+                            <Loader2 className="w-6 h-6 mr-3 animate-spin text-indigo-300" />
+                            <span className="animate-pulse">Analyzing Profile...</span>
+                        </>
+                    ) : (
+                        <>
+                            <span>Start Analysis</span>
+                            <Sparkles className="w-5 h-5 ml-2 text-indigo-200" />
+                        </>
+                    )}
+                </div>
             </button>
         </div>
     );
